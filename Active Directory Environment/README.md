@@ -22,23 +22,13 @@ Active Directory. The project is validated by an end-to-end test book (5 cases p
 
 ### Architecture
 
-```text
-Attacker machine (external) ── RDP ──► TEST01 (Windows Server, domain member)
-                                         │  Security events (4624 / 4625)
-DC (MyFLOPY.local) ──────────────────────┤  via Universal Forwarder (9997)
-                                         ▼
-                                   Splunk (Ubuntu) ── alert (cron */2) ── webhook ──► Shuffle
-                                                                                         │
-                         Slack alert ◄───────────────────────────────────────────────────┤
-                         Slack approval message (Approve / Reject links) ◄───────────────┤  (sub-flow)
-                                                                                         │ Approve
-                         DC: account disabled via LDAPS (Python script) ◄─────────────────┘
-                         Slack status message (disabled / blocked)
-```
+![Architecture of the final design: detection in Splunk, approval in Slack, response in Active Directory](screenshots/01-logical-diagram.png)
 
 The original design sent the approval request by **e-mail** to the SOC analyst. The final design keeps the same flow but
-posts the approval request in **Slack** (see the two diagrams in the evidence section), because the e-mail links were
+posts the approval request in **Slack** (original diagram below), because the e-mail links were
 unreliable and the e-mail quota was limited.
+
+![Original design: approval by e-mail](screenshots/01b-logical-diagram-original.png)
 
 | Machine | Role | Size | Private IP |
 |---|---|---|---|
@@ -112,15 +102,6 @@ short Python script (`ldap3`, simple bind, LDAPS).
 ## 📸 Evidence
 
 Screenshots are masked (public IPs, addresses, tokens, credential prompts). Black boxes hide source IP addresses.
-
-### Design
-Final design (approval in Slack):
-
-![Final logical diagram](screenshots/01-logical-diagram.png)
-
-Original design (approval by e-mail), kept to show how the design evolved:
-
-![Original logical diagram](screenshots/01b-logical-diagram-original.png)
 
 ### Infrastructure
 ![The three VMs on Vultr](screenshots/02-vultr-instances.png)
